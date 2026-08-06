@@ -43,15 +43,14 @@ authRouter.post('/register', async (req: Request<{}, {}, SignUpBody>, res: Respo
         const hashedPassword = await bcrypt.hash(password, 10);
 
         // INSERT NEW USER
-        await db.insert(usersTable).values({
+        const [user] = await db.insert(usersTable).values({
             name,
             email,
             password: hashedPassword
-        });
+        }).returning();
 
         return res.status(201).json({
-            success: true,
-            message: "User created successfully"
+            user
         });
 
     } catch (error) {
