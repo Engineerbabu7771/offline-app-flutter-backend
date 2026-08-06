@@ -119,7 +119,7 @@ authRouter.post('/login', async (req: Request<{}, {}, SignInBody>, res: Response
 
 authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
     try {
-        const token = req.body.token;
+        const token = req.headers["x-auth-token"] as string;
         if(!token){
             return res.json(false);
         }
