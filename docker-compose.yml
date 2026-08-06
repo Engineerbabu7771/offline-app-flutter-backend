@@ -7,6 +7,11 @@ services:
     environment:
       - PORT=8000
       - DATABASE_URL=REDACTED_POSTGRES_URI
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+      - /app/node_modules
   db:
     image: postgres:15
     container_name: postgresql_container
@@ -17,3 +22,5 @@ services:
       - POSTGRES_DB=mydb
     ports:
       - "5432:5432"
+    
+     
