@@ -5,6 +5,8 @@ import { usersTable } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { AuthRequest, auth } from '../middleware/auth';
+import { UUID } from 'crypto';
 
 const authRouter = express.Router();
 
@@ -117,25 +119,25 @@ authRouter.post('/login', async (req: Request<{}, {}, SignInBody>, res: Response
 });
 
 
-authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
+authRouter.post("/tokenIsValid", async (req: Request, res: Response) => {
     try {
         const token = req.headers["x-auth-token"] as string;
-        if(!token){
+        if (!token) {
             return res.json(false);
         }
 
         const verified = jwt.verify(token, "ILoveCODING56#.?909))367236gdgdhdhgdhdg");
 
-        if(!verified){
+        if (!verified) {
             return res.json(false);
         }
 
-        const verifiedToken = verified as { id: string };
+        const verifiedToken = verified as { id: UUID };
 
         const [user] = await db.select().from(usersTable)
             .where(eq(usersTable.id, verifiedToken.id));
 
-        if(!user){
+        if (!user) {
             return res.json(false);
         }
 
@@ -149,6 +151,34 @@ authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
 })
 
 // GET USER PROFILE!
+authRouter.get("/me", auth, async (req: AuthRequest, res: Response) => {
+
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                message: "User not found!"
+            });
+        }
+
+        const [user] = await db.select().from(usersTable)
+            .where(eq(usersTable.id, req.user!));
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            ...user,
+            token: req.token
+        });
+
+    } catch (error) {
+
+    }
+
+});
 
 
 export default authRouter;
