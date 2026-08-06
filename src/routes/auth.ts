@@ -116,4 +116,27 @@ authRouter.post('/login', async (req: Request<{}, {}, SignInBody>, res: Response
     }
 });
 
+
+authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
+    try {
+        const token = req.body.token;
+        if(!token){
+            return res.json(false);
+        }
+
+        jwt.verify(token, "ILoveCODING56#.?909))367236gdgdhdhgdhdg", (err:any, user:any) => {
+            if (err) {
+                return res.json(false);
+            }
+
+            return res.json(true);
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: error
+        })
+    }
+})
+
 export default authRouter;
