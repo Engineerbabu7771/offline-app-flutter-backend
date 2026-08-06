@@ -148,4 +148,7 @@ authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
     }
 })
 
+// GET USER PROFILE!
+
+
 export default authRouter;
