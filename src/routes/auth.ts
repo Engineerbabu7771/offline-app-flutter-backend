@@ -60,4 +60,51 @@ authRouter.post('/register', async (req: Request<{}, {}, SignUpBody>, res: Respo
     }
 });
 
+
+// LOGIN!
+
+interface SignInBody {
+    email: string;
+    password: string;
+}
+
+authRouter.post('/login', async (req: Request<{}, {}, SignInBody>, res: Response) => {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        // CHECK EMAIL ALREADY EXISTS
+        const [exists] = await db.select().from(usersTable)
+            .where(eq(usersTable.email, email));
+
+        if (!exists) {
+            return res.status(400).json({
+                message: "User not found"
+            });
+        }
+
+        //PASSWORD CHECK
+        const isPasswordValid = await bcrypt.compare(password, exists.password);
+
+        if (!isPasswordValid) {
+            return res.status(400).json({
+                message: "Invalid password"
+            });
+        }
+
+        return res.status(200).json({
+            user: exists
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: error
+        })
+    }
+});
+
 export default authRouter;
