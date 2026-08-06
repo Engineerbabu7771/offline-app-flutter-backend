@@ -4,6 +4,7 @@ import { db } from '../db';
 import { usersTable } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
 const authRouter = express.Router();
 
@@ -96,8 +97,16 @@ authRouter.post('/login', async (req: Request<{}, {}, SignInBody>, res: Response
             });
         }
 
+        //GENERATE JWT TOKEN
+        const token = jwt.sign(
+            { id: exists.id },
+            "ILoveCODING56#.?909))367236gdgdhdhgdhdg",
+            { expiresIn: "1h" }
+        );
+
         return res.status(200).json({
-            user: exists
+            user: exists,
+            token
         });
 
     } catch (error) {
