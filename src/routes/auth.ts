@@ -124,13 +124,22 @@ authRouter.post("/tokenIsValid", async (req:Request, res:Response) =>{
             return res.json(false);
         }
 
-        jwt.verify(token, "ILoveCODING56#.?909))367236gdgdhdhgdhdg", (err:any, user:any) => {
-            if (err) {
-                return res.json(false);
-            }
+        const verified = jwt.verify(token, "ILoveCODING56#.?909))367236gdgdhdhgdhdg");
 
-            return res.json(true);
-        });
+        if(!verified){
+            return res.json(false);
+        }
+
+        const verifiedToken = verified as { id: string };
+
+        const [user] = await db.select().from(usersTable)
+            .where(eq(usersTable.id, verifiedToken.id));
+
+        if(!user){
+            return res.json(false);
+        }
+
+        return res.json(true);
 
     } catch (error) {
         res.status(500).json({
