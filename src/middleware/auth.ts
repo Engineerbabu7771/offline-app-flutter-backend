@@ -25,7 +25,7 @@ export const auth = async (
     }
 
     // verify if the token is valid
-    const verified = jwt.verify(token, "passwordKey");
+    const verified = jwt.verify(token, "ILoveCODING56#.?909))367236gdgdhdhgdhdg");
 
     if (!verified) {
       res.status(401).json({ error: "Token verification failed!" });
